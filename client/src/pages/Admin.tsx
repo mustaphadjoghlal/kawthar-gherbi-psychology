@@ -711,7 +711,10 @@ function ServicesPanel() {
         {services.map((service, index) => (
           <article className="content-row" key={service.id}>
             <OrderControls onUp={() => move(index, -1)} onDown={() => move(index, 1)} disableUp={index === 0} disableDown={index === services.length - 1} />
-            <div><h3>{service.title}</h3><p>{service.shortDescription}</p></div>
+            <div className="content-row-main">
+              {service.image && <img className="content-row-thumb" src={service.image} alt="" loading="lazy" />}
+              <div><h3>{service.title}</h3><p>{service.shortDescription}</p></div>
+            </div>
             <div className="content-actions">
               <button onClick={() => { setEditing(service); setAdding(false); }} aria-label="تعديل الخدمة"><PenLine size={17} /></button>
               <button onClick={() => remove(service.id)} aria-label="حذف الخدمة"><Trash2 size={17} /></button>

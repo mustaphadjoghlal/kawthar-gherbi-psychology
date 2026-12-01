@@ -672,3 +672,21 @@ h1, h2, h3 { text-wrap: balance; }
   .booking-contact a { text-align: right; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; } }
+
+/* صور الخدمات: تحلّ الصورة محل الأيقونة عند وجودها */
+.service-preview-media { width: 100%; aspect-ratio: 16 / 10; margin-top: 2.25rem; overflow: hidden; border-radius: 18px; background: var(--sage-soft); }
+.service-preview-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms cubic-bezier(.23,1,.32,1); }
+.service-preview:hover .service-preview-media img { transform: scale(1.04); }
+.service-row.has-image { grid-template-columns: 55px 150px minmax(180px,.68fr) minmax(250px,1fr) 48px; }
+.row-media { width: 150px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: var(--sage-soft); }
+.row-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.content-row-main { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.content-row-thumb { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+@media (max-width: 720px) {
+  .service-row.has-image { grid-template-columns: 40px 1fr 42px; }
+  .service-row.has-image .row-media { grid-column: 1 / -1; grid-row: 1; width: 100%; aspect-ratio: 16 / 9; }
+  .service-row.has-image .row-index { grid-column: 1; grid-row: 2; }
+  .service-row.has-image .row-title { grid-column: 2; grid-row: 2; }
+  .service-row.has-image .arrow-disc { grid-column: 3; grid-row: 2; }
+  .service-row.has-image .row-description { grid-column: 2 / -1; grid-row: 3; }
+}

@@ -90,9 +90,11 @@ export default function Home() {
             </div>
             <div className={`service-preview-grid${services.length > 3 ? " many" : ""}`}>
               {services.map((service, index) => (
-                <article className={`service-preview service-${index + 1}`} key={service.id}>
+                <article className={`service-preview service-${index + 1}${service.image ? " has-image" : ""}`} key={service.id}>
                   <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="icon-orb"><ServiceIcon icon={service.icon} /></div>
+                  {service.image
+                    ? <div className="service-preview-media"><img src={service.image} alt={service.title} loading="lazy" decoding="async" /></div>
+                    : <div className="icon-orb"><ServiceIcon icon={service.icon} /></div>}
                   <h3>{service.title}</h3>
                   <p>{service.shortDescription}</p>
                   <Link href="/contact" aria-label={t("bookService", { service: service.title })} className="arrow-disc"><ArrowUpLeft size={19} /></Link>
