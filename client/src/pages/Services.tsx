@@ -23,9 +23,11 @@ export default function Services() {
       <section className="services-list-section">
         <div className="container services-list">
           {services.map((service, index) => (
-            <article className="service-row" key={service.id}>
+            <article className={`service-row${service.image ? " has-image" : ""}`} key={service.id}>
               <span className="row-index">{String(index + 1).padStart(2, "0")}</span>
-              <div className="row-icon"><ServiceIcon icon={service.icon} /></div>
+              {service.image
+                ? <div className="row-media"><img src={service.image} alt={service.title} loading="lazy" decoding="async" /></div>
+                : <div className="row-icon"><ServiceIcon icon={service.icon} /></div>}
               <div className="row-title"><h2>{service.title}</h2><p>{service.shortDescription}</p></div>
               <p className="row-description">{service.description}</p>
               <Link href="/contact" className="arrow-disc" aria-label={t("contactAbout", { service: service.title })}><ArrowLeft size={20} /></Link>
