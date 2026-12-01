@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { ARABIC_FONTS, ICON_OPTIONS } from "@/lib/default-content";
 import { STORAGE_DISABLED_MESSAGE } from "@/contexts/SiteContentContext";
 import type { SectionCopy } from "@/types/site";
+import { focusStyle, parseFocus } from "@/lib/image-focus";
+export { focusStyle } from "@/lib/image-focus";
 
 export function Field({ label, children, className = "", hint }: { label: string; children: React.ReactNode; className?: string; hint?: string }) {
   return (
@@ -252,6 +254,80 @@ export function RichTextEditor({ value, onChange }: { value: string; onChange: (
         onInput={() => editorRef.current && onChange(editorRef.current.innerHTML)}
         onBlur={() => editorRef.current && onChange(editorRef.current.innerHTML)}
       />
+    </div>
+  );
+}
+
+/**
+ * محدد بؤرة الصورة: تنقر كوثر (أو تسحب) على الجزء المهم من الصورة،
+ * وتختار التكبير، وترى فوراً كيف ستُقصّ في كل مكان تظهر فيه.
+ */
+export function FocalPointField({ image, position, zoom, onChange, previews }: {
+  image: string;
+  position?: string;
+  zoom?: number;
+  onChange: (next: { position: string; zoom: number }) => void;
+  previews: ReadonlyArray<{ label: string; ratio: string }>;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const focus = parseFocus(position);
+  const currentZoom = zoom ?? 100;
+  const setFromPointer = useCallback((clientX: number, clientY: number) => {
+    const box = boxRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const x = Math.round(Math.min(100, Math.max(0, ((clientX - box.left) / box.width) * 100)));
+    const y = Math.round(Math.min(100, Math.max(0, ((clientY - box.top) / box.height) * 100)));
+    onChange({ position: `${x}% ${y}%`, zoom: currentZoom });
+  }, [onChange, currentZoom]);
+  const nudge = (dx: number, dy: number) => {
+    const x = Math.min(100, Math.max(0, focus.x + dx));
+    const y = Math.min(100, Math.max(0, focus.y + dy));
+    onChange({ position: `${x}% ${y}%`, zoom: currentZoom });
+  };
+  if (!image) return null;
+  return (
+    <div className="focal-field full">
+      <div className="focal-head">
+        <span><strong>الجزء الظاهر من الصورة</strong><small>انقري أو اسحبي على الجزء المهم (وجه، عنوان…) ليبقى ظاهراً في كل القصّات.</small></span>
+        <button type="button" className="focal-reset" onClick={() => onChange({ position: "50% 50%", zoom: 100 })}>إرجاع للوسط</button>
+      </div>
+      <div className="focal-body">
+        <div
+          ref={boxRef}
+          className="focal-stage"
+          role="slider"
+          tabIndex={0}
+          aria-label="بؤرة الصورة"
+          aria-valuetext={`أفقياً ${focus.x}٪، عمودياً ${focus.y}٪`}
+          onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); setFromPointer(e.clientX, e.clientY); }}
+          onPointerMove={(e) => { if (dragging.current) setFromPointer(e.clientX, e.clientY); }}
+          onPointerUp={() => { dragging.current = false; }}
+          onPointerCancel={() => { dragging.current = false; }}
+          onKeyDown={(e) => {
+            const step = e.shiftKey ? 10 : 2;
+            const map: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+            if (map[e.key]) { e.preventDefault(); nudge(...map[e.key]); }
+          }}
+        >
+          <img src={image} alt="" draggable={false} />
+          <i className="focal-dot" style={{ left: `${focus.x}%`, top: `${focus.y}%` }} />
+        </div>
+        <div className="focal-previews">
+          {previews.map((preview) => (
+            <figure key={preview.label}>
+              <div className="focal-preview" style={{ aspectRatio: preview.ratio }}>
+                <img src={image} alt="" style={focusStyle(position, currentZoom)} />
+              </div>
+              <figcaption>{preview.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <label className="focal-zoom">
+        <span>التكبير <b>{currentZoom}%</b></span>
+        <input type="range" min={100} max={200} step={5} value={currentZoom} onChange={(e) => onChange({ position: `${focus.x}% ${focus.y}%`, zoom: Number(e.target.value) })} />
+      </label>
     </div>
   );
 }

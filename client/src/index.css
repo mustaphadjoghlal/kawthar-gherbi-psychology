@@ -675,13 +675,14 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* صور الخدمات: تحلّ الصورة محل الأيقونة عند وجودها */
 .service-preview-media { width: 100%; aspect-ratio: 16 / 10; margin-top: 2.25rem; overflow: hidden; border-radius: 18px; background: var(--sage-soft); }
-.service-preview-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms cubic-bezier(.23,1,.32,1); }
-.service-preview:hover .service-preview-media img { transform: scale(1.04); }
+.service-preview-media img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(var(--img-zoom, 1)); transition: transform 400ms cubic-bezier(.23,1,.32,1); }
+.service-preview:hover .service-preview-media img { transform: scale(calc(var(--img-zoom, 1) * 1.04)); }
 .service-row.has-image { grid-template-columns: 55px 150px minmax(180px,.68fr) minmax(250px,1fr) 48px; }
 .row-media { width: 150px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: var(--sage-soft); }
-.row-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.row-media img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(var(--img-zoom, 1)); }
 .content-row-main { display: flex; align-items: center; gap: .9rem; min-width: 0; }
-.content-row-thumb { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.content-row-thumb { flex: none; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; }
+.content-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(var(--img-zoom, 1)); }
 @media (max-width: 720px) {
   .service-row.has-image { grid-template-columns: 40px 1fr 42px; }
   .service-row.has-image .row-media { grid-column: 1 / -1; grid-row: 1; width: 100%; aspect-ratio: 16 / 9; }
@@ -690,3 +691,24 @@ h1, h2, h3 { text-wrap: balance; }
   .service-row.has-image .arrow-disc { grid-column: 3; grid-row: 2; }
   .service-row.has-image .row-description { grid-column: 2 / -1; grid-row: 3; }
 }
+
+/* محدد بؤرة الصورة في لوحة الإدارة */
+.focal-field { grid-column: 1 / -1; display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fbfdfa; }
+.focal-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.focal-head span { display: grid; gap: .2rem; }
+.focal-head small { color: #6b776f; font-size: .78rem; }
+.focal-reset, .focal-remove { padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--sage-deep); font-size: .8rem; cursor: pointer; white-space: nowrap; }
+.focal-remove { grid-column: 1 / -1; justify-self: start; color: #9a4a3a; }
+.focal-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.focal-stage { justify-self: center; width: fit-content; max-width: 100%; position: relative; cursor: crosshair; touch-action: none; user-select: none; border-radius: 10px; overflow: hidden; outline-offset: 3px; }
+.focal-stage img { display: block; width: auto; height: auto; max-width: 100%; max-height: 340px; pointer-events: none; }
+.focal-dot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid white; border-radius: 50%; background: rgba(78,106,90,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.3); pointer-events: none; }
+.focal-previews { display: grid; gap: .7rem; }
+.focal-previews figure { margin: 0; display: grid; gap: .3rem; }
+.focal-preview { width: 100%; overflow: hidden; border-radius: 10px; background: var(--sage-soft); }
+.focal-preview img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(var(--img-zoom, 1)); }
+.focal-previews figcaption { color: #6b776f; font-size: .75rem; }
+.focal-zoom { display: grid; gap: .35rem; }
+.focal-zoom span { font-size: .85rem; }
+.focal-zoom input { width: 100%; accent-color: var(--sage-deep); }
+@media (max-width: 720px) { .focal-body { grid-template-columns: 1fr; } .focal-previews { grid-template-columns: repeat(3, 1fr); } }
