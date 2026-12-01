@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays } from "lucide-react";
 import { Link } from "wouter";
 import { PageLead } from "@/components/PageLead";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { focusStyle } from "@/lib/image-focus";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePublicContent } from "@/hooks/usePublicContent";
 
@@ -26,7 +27,7 @@ export default function Services() {
             <article className={`service-row${service.image ? " has-image" : ""}`} key={service.id}>
               <span className="row-index">{String(index + 1).padStart(2, "0")}</span>
               {service.image
-                ? <div className="row-media"><img src={service.image} alt={service.title} loading="lazy" decoding="async" /></div>
+                ? <div className="row-media"><img src={service.image} alt={service.title} loading="lazy" decoding="async" style={focusStyle(service.imagePosition, service.imageZoom)} /></div>
                 : <div className="row-icon"><ServiceIcon icon={service.icon} /></div>}
               <div className="row-title"><h2>{service.title}</h2><p>{service.shortDescription}</p></div>
               <p className="row-description">{service.description}</p>

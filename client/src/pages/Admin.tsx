@@ -42,6 +42,8 @@ import {
   FontField,
   IconField,
   ImageField,
+  FocalPointField,
+  focusStyle,
   RangeField,
   RichTextEditor,
   SectionFields,
@@ -661,6 +663,12 @@ function FooterPanel() {
   );
 }
 
+const SERVICE_IMAGE_PREVIEWS = [
+  { label: "بطاقة الصفحة الرئيسية", ratio: "16 / 10" },
+  { label: "صفحة الخدمات", ratio: "4 / 3" },
+  { label: "الجوال", ratio: "16 / 9" },
+] as const;
+
 function ServiceEditor({ current, nextPosition, onCancel }: { current?: Service; nextPosition: number; onCancel: () => void }) {
   const { saveService, uploadImage } = useSiteContent();
   const [draft, setDraft] = useState<Omit<Service, "id"> & { id?: string }>(
@@ -680,7 +688,17 @@ function ServiceEditor({ current, nextPosition, onCancel }: { current?: Service;
         <TextField label="الوصف القصير" className="full" value={draft.shortDescription} onChange={(value) => setDraft({ ...draft, shortDescription: value })} />
         <TextArea label="التفاصيل" rows={4} value={draft.description} onChange={(value) => setDraft({ ...draft, description: value })} />
         <Field label="ترتيب الظهور"><input type="number" min="1" value={draft.position} onChange={(event) => setDraft({ ...draft, position: Number(event.target.value) })} /></Field>
-        <ImageField label="صورة اختيارية" value={draft.image ?? ""} onChange={(url) => setDraft({ ...draft, image: url })} uploadImage={uploadImage} />
+        <ImageField label="صورة اختيارية" value={draft.image ?? ""} onChange={(url) => setDraft({ ...draft, image: url, ...(url !== draft.image ? { imagePosition: "50% 50%", imageZoom: 100 } : {}) })} uploadImage={uploadImage} />
+        {draft.image && (
+          <button type="button" className="focal-remove" onClick={() => setDraft({ ...draft, image: "", imagePosition: "50% 50%", imageZoom: 100 })}>إزالة الصورة والعودة للأيقونة</button>
+        )}
+        <FocalPointField
+          image={draft.image ?? ""}
+          position={draft.imagePosition}
+          zoom={draft.imageZoom}
+          onChange={({ position, zoom }) => setDraft((prev) => ({ ...prev, imagePosition: position, imageZoom: zoom }))}
+          previews={SERVICE_IMAGE_PREVIEWS}
+        />
       </div>
       <SaveButton label="حفظ الخدمة" />
     </form>
@@ -712,7 +730,7 @@ function ServicesPanel() {
           <article className="content-row" key={service.id}>
             <OrderControls onUp={() => move(index, -1)} onDown={() => move(index, 1)} disableUp={index === 0} disableDown={index === services.length - 1} />
             <div className="content-row-main">
-              {service.image && <img className="content-row-thumb" src={service.image} alt="" loading="lazy" />}
+              {service.image && <span className="content-row-thumb"><img src={service.image} alt="" loading="lazy" style={focusStyle(service.imagePosition, service.imageZoom)} /></span>}
               <div><h3>{service.title}</h3><p>{service.shortDescription}</p></div>
             </div>
             <div className="content-actions">

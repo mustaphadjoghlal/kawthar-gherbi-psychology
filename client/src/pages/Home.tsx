@@ -4,6 +4,7 @@
 import { ArrowLeft, ArrowUpLeft, CalendarDays, Check, ChevronDown, Quote } from "lucide-react";
 import { Link } from "wouter";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { focusStyle } from "@/lib/image-focus";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePublicContent } from "@/hooks/usePublicContent";
 
@@ -93,7 +94,7 @@ export default function Home() {
                 <article className={`service-preview service-${index + 1}${service.image ? " has-image" : ""}`} key={service.id}>
                   <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
                   {service.image
-                    ? <div className="service-preview-media"><img src={service.image} alt={service.title} loading="lazy" decoding="async" /></div>
+                    ? <div className="service-preview-media"><img src={service.image} alt={service.title} loading="lazy" decoding="async" style={focusStyle(service.imagePosition, service.imageZoom)} /></div>
                     : <div className="icon-orb"><ServiceIcon icon={service.icon} /></div>}
                   <h3>{service.title}</h3>
                   <p>{service.shortDescription}</p>
@@ -144,7 +145,7 @@ export default function Home() {
 
       {home.testimonials.visible && testimonials.length > 0 && (
         <section className="testimonials-section">
-          <div className="container"><p className="eyebrow"><span />{home.testimonials.eyebrow}</p><div className="testimonial-grid">{testimonials.slice(0, 2).map((testimonial) => <figure key={testimonial.id}><Quote size={32} /><blockquote>{testimonial.text}</blockquote><figcaption>{testimonial.name}</figcaption></figure>)}</div></div>
+          <div className="container"><p className="eyebrow"><span />{home.testimonials.eyebrow}</p><div className="testimonial-grid">{testimonials.map((testimonial) => <figure key={testimonial.id}><Quote size={32} /><blockquote>{testimonial.text}</blockquote><figcaption>{testimonial.name}</figcaption></figure>)}</div></div>
         </section>
       )}
 

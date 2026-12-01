@@ -184,6 +184,10 @@ export type Service = {
   description: string;
   icon: string;
   image?: string;
+  /** بؤرة قصّ الصورة بصيغة «x% y%» */
+  imagePosition?: string;
+  /** تكبير الصورة 100–200 */
+  imageZoom?: number;
   position: number;
 };
 
